@@ -1,56 +1,56 @@
 -- ============================================
 -- 01 Filtering: WHERE, AND/OR, IN, BETWEEN
 -- Table: payments
--- Reminder: if AND and OR are in one WHERE, use parentheses.
--- Reminder: "from / at least" -> >=, "more than" -> >
+-- Dialect: SQLite
 -- ============================================
 
 -- 1. All payments from Ukraine
--- Goal: basic WHERE filter
--- (write your query here)
-Select *
-from payments
-where country ='UA';
+-- Comment: Simple equality filter by country.
+SELECT *
+FROM payments
+WHERE country = 'UA';
 
 -- 2. Payments with amount > 50, sorted by amount (high to low)
--- (write your query here)
-Select *
-from payments 
-where amount>50
-order by amount desc;
+-- Comment: Strict inequality filter with descending sort on amount.
+SELECT *
+FROM payments
+WHERE amount > 50
+ORDER BY amount DESC;
 
 -- 3. Approved payments with amount between 20 and 60 inclusive, sorted by amount DESC
--- (write your query here)
-select *
-from payments 
-where status ='approved'
-  and amount between 20 and 60 
-order by amount desc;
+-- Comment: Combines status filter with inclusive range check via BETWEEN.
+SELECT *
+FROM payments
+WHERE status = 'approved'
+  AND amount BETWEEN 20 AND 60
+ORDER BY amount DESC;
 
 -- 4. Declined payments, not visa, amount at least 40
--- (write your query here)
-select*
-from payments
-where status = 'declined'
-  and card_scheme <> 'visa'
-  and amount >= 40
-order by amount desc;
+-- Comment: Uses <> for exclusion and >= for "at least" condition.
+SELECT *
+FROM payments
+WHERE status = 'declined'
+  AND card_scheme <> 'visa'
+  AND amount >= 40
+ORDER BY amount DESC;
 
 -- 5. Approved payments from UA or PL with amount < 20 or > 50
--- Hint to self: where do the parentheses go?
--- (write your query here)
-
+-- Comment: IN simplifies multiple OR checks; parentheses keep OR logic explicit.
 SELECT *
-from payments
-WHERE status ='approved'
-and country in ('UA','PL')
-and amount not BETWEEN 20 AND 50;
+FROM payments
+WHERE status = 'approved'
+  AND country IN ('UA', 'PL')
+  AND (amount < 20 OR amount > 50);
 
 -- 6. Payments where decline_code is NULL
--- Hint to self: IS NULL, not = NULL
--- (write your query here)
+-- Comment: NULL values require IS NULL rather than = NULL.
+SELECT *
+FROM payments
+WHERE decline_code IS NULL;
 
-select *
-from payments 
-where decline_code is null;
-
+-- ============================================
+-- Takeaway:
+-- Filtering with WHERE, IN, BETWEEN, and proper parentheses makes multi-condition
+-- queries clear and predictable. Always check NULL values with IS NULL and keep
+-- comparison operators and sorting explicit.
+-- ============================================
